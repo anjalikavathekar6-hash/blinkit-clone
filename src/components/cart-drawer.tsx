@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { PricedCart, ProductCard } from "@/lib/types";
@@ -12,6 +12,7 @@ interface Substitute {
 
 export function CartDrawer() {
   const { panel, openPanel, location } = useApp();
+  const demoMode = true;
   const cart = useCart();
   const router = useRouter();
   const [priced, setPriced] = useState<PricedCart | null>(null);
@@ -58,6 +59,7 @@ export function CartDrawer() {
   }, [priced, subs]);
 
   const bill = priced?.bill;
+  const demoTotal = cart.approxTotal;
   const dropped = cart.items.filter((i) => priced?.dropped.includes(i.variantId));
 
   return (
@@ -78,19 +80,19 @@ export function CartDrawer() {
               <span>{rupees(bill.grandTotal)}</span>
               <span className="text-xs font-normal opacity-90">TOTAL</span>
             </span>
-            <span>Proceed ›</span>
+            <span>Proceed â€º</span>
           </button>
         ) : null
       }
     >
-      {!location?.storeId ? (
-        <Empty text="Set your delivery location to see prices." action={{ label: "Set location", onClick: () => openPanel("location") }} />
+      {demoMode ? (cart.items.length === 0 ? <Empty text="Your cart is empty." action={{ label: "Start shopping", onClick: () => openPanel(null) }} /> : <div className="space-y-3 p-3"><p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">Demo cart · saved on this device · no delivery checkout</p><section className="rounded-xl bg-white p-4"><ul className="divide-y divide-zinc-100">{cart.items.map(item => <li key={item.variantId} className="flex items-center gap-3 py-3"><span className="text-3xl">{item.emoji}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.name}</p><p className="text-xs text-zinc-500">{item.unit} · {rupees(item.price)}</p></div><Stepper qty={item.qty} onChange={q => cart.setQty(item, q)} /></li>)}</ul><div className="mt-3 flex justify-between border-t pt-3 font-bold"><span>Estimated total</span><span>{rupees(demoTotal)}</span></div></section></div>) : !location?.storeId ? (
+        <Empty text="Choose a demo area to personalize your storefront." action={{ label: "Choose area", onClick: () => openPanel("location") }} />
       ) : cart.items.length === 0 ? (
         <Empty text="Your cart is empty." action={{ label: "Start shopping", onClick: () => openPanel(null) }} />
       ) : (
         <div className="space-y-3 p-3">
           <section className="rounded-xl bg-white p-4">
-            <p className="font-bold">⏱ Delivery in {location.etaMinutes ?? "—"} minutes</p>
+            <p className="font-bold">â± Delivery in {location.etaMinutes ?? "â€”"} minutes</p>
             <p className="mb-3 text-sm text-zinc-500">Shipment of {cart.count} item{cart.count > 1 ? "s" : ""}</p>
             <ul className="divide-y divide-zinc-100">
               {(bill?.lines ?? []).map((l) => (
@@ -141,10 +143,10 @@ export function CartDrawer() {
                           className="flex w-full items-center justify-between rounded-lg bg-white p-2 text-left text-sm hover:ring-1 hover:ring-brand"
                         >
                           <span>
-                            {s.card.emoji} {s.card.name} · {s.card.unit}
+                            {s.card.emoji} {s.card.name} Â· {s.card.unit}
                             <span className="block text-xs text-zinc-500">{s.reason}</span>
                           </span>
-                          <span className="font-semibold">{rupees(s.card.price)} ⇄</span>
+                          <span className="font-semibold">{rupees(s.card.price)} â‡„</span>
                         </button>
                       ))}
                     </div>
@@ -156,12 +158,12 @@ export function CartDrawer() {
 
           {bill && (
             <section className="rounded-xl bg-white p-4 text-sm">
-              <h3 className="mb-2 font-bold">Bill details {loading && <span className="text-xs font-normal text-zinc-400">updating…</span>}</h3>
+              <h3 className="mb-2 font-bold">Bill details {loading && <span className="text-xs font-normal text-zinc-400">updatingâ€¦</span>}</h3>
               <Row label="Items total" value={bill.itemsTotal} strike={bill.mrpTotal > bill.itemsTotal ? bill.mrpTotal : undefined} />
-              <Row label="Delivery charge" value={bill.deliveryFee} note={bill.deliveryFeeWaived ? "FREE" : undefined} hint="Free above ₹149" />
+              <Row label="Delivery charge" value={bill.deliveryFee} note={bill.deliveryFeeWaived ? "FREE" : undefined} hint="Free above â‚¹149" />
               <Row label="Handling charge" value={bill.handlingFee} />
-              {bill.smallCartFee > 0 && <Row label="Small cart charge" value={bill.smallCartFee} hint="Add items worth ₹99+ to remove" />}
-              {bill.surgeFee > 0 && <Row label="High demand surge" value={bill.surgeFee} hint="Waived above ₹499" />}
+              {bill.smallCartFee > 0 && <Row label="Small cart charge" value={bill.smallCartFee} hint="Add items worth â‚¹99+ to remove" />}
+              {bill.surgeFee > 0 && <Row label="High demand surge" value={bill.surgeFee} hint="Waived above â‚¹499" />}
               {bill.tip > 0 && <Row label="Delivery partner tip" value={bill.tip} />}
               {bill.donation > 0 && <Row label="Feeding donation" value={bill.donation} />}
               <div className="mt-2 flex justify-between border-t border-zinc-100 pt-2 text-base font-bold">
@@ -178,12 +180,12 @@ export function CartDrawer() {
             <div className="flex gap-2">
               {[20, 30, 50].map((t) => (
                 <button key={t} onClick={() => setTip(tip === t ? 0 : t)} className={`rounded-full border px-3 py-1 ${tip === t ? "border-brand bg-brand-50 font-semibold" : "border-zinc-200"}`}>
-                  ₹{t}
+                  â‚¹{t}
                 </button>
               ))}
             </div>
             <label className="mt-3 flex items-center justify-between">
-              <span>Donate ₹1 to a meals-for-children charity</span>
+              <span>Donate â‚¹1 to a meals-for-children charity</span>
               <input type="checkbox" checked={donate} onChange={(e) => setDonate(e.target.checked)} className="h-4 w-4 accent-brand" />
             </label>
           </section>
@@ -210,7 +212,7 @@ function Stepper({ qty, onChange }: { qty: number; onChange: (q: number) => void
   return (
     <div className="flex h-9 items-center rounded-lg bg-brand px-1 font-semibold text-white">
       <button className="px-2" onClick={() => onChange(qty - 1)} aria-label="Remove one">
-        −
+        âˆ’
       </button>
       <span className="w-5 text-center">{qty}</span>
       <button className="px-2" onClick={() => onChange(qty + 1)} aria-label="Add one">
@@ -223,7 +225,7 @@ function Stepper({ qty, onChange }: { qty: number; onChange: (q: number) => void
 function Empty({ text, action }: { text: string; action: { label: string; onClick: () => void } }) {
   return (
     <div className="flex flex-col items-center gap-3 p-10 text-center">
-      <span className="text-5xl">🛒</span>
+      <span className="text-5xl">ðŸ›’</span>
       <p className="text-zinc-600">{text}</p>
       <button onClick={action.onClick} className="rounded-lg bg-brand px-4 py-2 font-semibold text-white">
         {action.label}
@@ -231,3 +233,7 @@ function Empty({ text, action }: { text: string; action: { label: string; onClic
     </div>
   );
 }
+
+
+
+

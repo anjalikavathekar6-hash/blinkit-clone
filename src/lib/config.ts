@@ -1,4 +1,4 @@
-export const APP_NAME = "Tezly";
+export const APP_NAME = "Blinkit Clone";
 export const APP_TAGLINE = "Groceries in minutes";
 export const CITY = "Hyderabad";
 

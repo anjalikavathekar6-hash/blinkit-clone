@@ -1,5 +1,4 @@
-"use client";
-import { useRouter } from "next/navigation";
+﻿"use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CartLine, DeliveryLocation, ProductCard } from "@/lib/types";
 
@@ -62,7 +61,7 @@ function CartProvider({ children }: { children: ReactNode }) {
             .filter((l) => l.qty > 0)
             .map((l) => {
               const snap = known?.get(l.variantId) ?? old.get(l.variantId);
-              return { variantId: l.variantId, qty: l.qty, name: snap?.name ?? "Item", price: snap?.price ?? 0, emoji: snap?.emoji ?? "🛒", unit: snap?.unit ?? "" };
+              return { variantId: l.variantId, qty: l.qty, name: snap?.name ?? "Item", price: snap?.price ?? 0, emoji: snap?.emoji ?? "ðŸ›’", unit: snap?.unit ?? "" };
             }),
         );
       },
@@ -102,24 +101,21 @@ export function Providers({
   aiEnabled: boolean;
   userEmail: string | null;
 }) {
-  const router = useRouter();
   const [location, setLoc] = useState(initialLocation);
   const [panel, setPanel] = useState<AppCtx["panel"]>(null);
 
-  useEffect(() => setLoc(initialLocation), [initialLocation]);
+  useEffect(() => {
+    try { const saved = localStorage.getItem("blinkit_demo_location"); if (saved) { setLoc(JSON.parse(saved) as DeliveryLocation); return; } } catch {}
+    setLoc(initialLocation);
+  }, [initialLocation]);
 
-  const setLocation = useCallback<AppCtx["setLocation"]>(
-    async (input) => {
-      const res = await fetch("/api/location", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Could not set location");
-      setLoc(data.location);
-      router.refresh(); // server pages re-render for the new store
-      return { serviceable: data.serviceable };
-    },
-    [router],
-  );
-
+  const setLocation = useCallback<AppCtx["setLocation"]>(async (input) => {
+    const local: DeliveryLocation = { label: input.label, lat: input.lat, lng: input.lng, storeId: null, etaMinutes: 10, addressId: input.addressId ?? null };
+    setLoc(local);
+    try { localStorage.setItem("blinkit_demo_location", JSON.stringify(local)); } catch {}
+    setPanel(null);
+    return { serviceable: true };
+  }, []);
   return (
     <AppContext.Provider value={{ location, setLocation, aiEnabled, userEmail, panel, openPanel: setPanel }}>
       <CartProvider>{children}</CartProvider>
@@ -133,4 +129,7 @@ export function useApp() {
   return c;
 }
 
-export const rupees = (n: number) => `₹${Number.isInteger(n) ? n : n.toFixed(2)}`;
+export const rupees = (n: number) => `â‚¹${Number.isInteger(n) ? n : n.toFixed(2)}`;
+
+
+

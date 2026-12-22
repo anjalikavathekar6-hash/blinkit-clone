@@ -4,7 +4,6 @@ import { ShoppingAssistant } from "@/components/chat";
 import { Header } from "@/components/header";
 import { LocationPicker } from "@/components/location-picker";
 import { Providers } from "@/components/providers";
-// @ts-expect-error Next.js handles global CSS imports at runtime.
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -36,3 +35,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+

@@ -6,6 +6,7 @@ import { LocationPicker } from "@/components/location-picker";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
+
 export const metadata: Metadata = {
   title: "Blinkit Clone - Groceries in minutes",
   description: "Browse groceries, search products, and build a demo cart in the Blinkit Clone.",
@@ -35,4 +36,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+
 
